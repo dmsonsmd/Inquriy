@@ -942,12 +942,14 @@ function jsonResponse(obj) {
         const result = await response.json();
 
         if (result && result.status === 'success' && Array.isArray(result.data)) {
-          enquiries = result.data;
-          saveEnquiriesToStorage(); // Keep local cache updated for offline fallback
-          updateTrackerCounters();
-          renderTrackerTable();
+          if (result.data.length > 0) {
+            enquiries = result.data;
+            saveEnquiriesToStorage(); // Keep local cache updated for offline fallback
+            updateTrackerCounters();
+            renderTrackerTable();
+          }
           if (notifyUser) {
-            showToast(`Synced ${enquiries.length} enquiries from Google Sheets.`, 'success');
+            showToast(`Connected to Google Sheets (${result.data.length} sheet rows found).`, 'success');
           }
         } else {
           throw new Error('Unexpected response format from Google Sheet');
@@ -1551,4 +1553,91 @@ function jsonResponse(obj) {
     }
 
     function viewEnquiryById(id) {
-// ... existing code ... -->
+      const enq = enquiries.find(e => e.id === id);
+      if (enq) openRfqModal(enq);
+    }
+
+    function exportEnquiriesCSV() {
+      if (!enquiries.length) {
+        showToast('No enquiries available to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Enquiry ID', 'Date', 'Company Name', 'Contact Person', 'Phone',
+        'Email', 'GSTIN', 'Broker Name', 'Source', 'Delivery Location',
+        'Target Date', 'Priority', 'Status', 'Total Weight (MT)', 'Items Summary', 'Notes'
+      ];
+
+      const rows = enquiries.map(enq => {
+        const totalKg = (enq.items || []).reduce((acc, i) => acc + (i.estWeightKg || 0), 0);
+        const itemsSummary = (enq.items || [])
+          .map(i => `${i.category} (${i.grade}) - ${i.thickness} [${i.qty} ${i.unit}]`)
+          .join(' | ');
+
+        return [
+          enq.id,
+          new Date(enq.createdAt).toLocaleDateString('en-IN'),
+          enq.companyName,
+          enq.contactPerson,
+          enq.phone,
+          enq.email || '',
+          enq.gstin || '',
+          enq.brokerName || '',
+          enq.enquirySource,
+          enq.deliveryLocation,
+          enq.targetDate || '',
+          enq.urgency,
+          enq.status,
+          (totalKg / 1000).toFixed(3),
+          itemsSummary,
+          enq.notes || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Dmsons_Enquiries_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('CSV report downloaded.', 'success');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-500',
+        warning: 'bg-amber-900 text-white border-amber-500',
+        info: 'bg-navy-900 text-white border-slate-600'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
