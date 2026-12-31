@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dmsons Metal Pvt. Ltd. | B2B Sales & RFQ Enquiry Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#101e36',
+              900: '#0b1526',
+              950: '#070e1a',
+            },
+            steel: {
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              700: '#334155',
+              800: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle scrollbar for industrial tables */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Industrial Header -->
+  <header class="bg-navy-900 text-white border-b-4 border-amber-500 shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-navy-950 font-extrabold text-lg flex items-center justify-center shadow-inner shrink-0">
+            DM
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">DMSONS METAL PVT. LTD.</h1>
+              <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-slate-800 text-amber-400 rounded border border-slate-700">B2B RFQ DESK</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-400">Structural, Boiler Quality, Wear Resistant & Alloy Steel Stockholders • Mumbai | Taloja</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs & Cloud Sync Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto">
+          <!-- Cloud Sync Status & Settings Trigger -->
+          <div class="flex items-center gap-1.5 self-start sm:self-auto">
+            <button type="button" onclick="openSyncModal()" id="cloud-status-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-navy-950/90 hover:bg-navy-850 border border-slate-700 text-xs font-semibold transition cursor-pointer" title="Configure Google Sheets Cloud Sync">
+              <span id="cloud-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="cloud-status-label" class="text-amber-300">Local Mode</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+            <button type="button" onclick="syncFromGoogleSheets(true)" id="sync-now-btn" class="hidden inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition cursor-pointer" title="Refresh Enquiries from Google Sheet">
+              <svg id="sync-now-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span class="hidden lg:inline">Sync Now</span>
+            </button>
+          </div>
+
+          <nav class="flex items-center bg-navy-950/80 p-1 rounded-xl border border-slate-700/70 w-full sm:w-auto">
+            <button id="tab-btn-entry" onclick="switchTab('entry')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>New Enquiry Entry</span>
+            </button>
+            <button id="tab-btn-tracker" onclick="switchTab('tracker')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>Enquiry Log & Tracker</span>
+              <span id="tracker-badge" class="ml-0.5 px-1.5 py-0.2 text-xs font-mono bg-slate-700 text-amber-300 rounded-full">0</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: NEW ENQUIRY ENTRY (RFQ BUILDER)                   -->
+    <!-- ========================================================= -->
+    <section id="view-entry" class="space-y-6">
+      <!-- Top Action & Theoretical Calculator Banner -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            Customer RFQ / Sales Enquiry Intake
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Log domestic or export steel requirements for Plates, Coils, Pipes, Round Bars & Structural sections.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="toggleWeightHelper()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 transition">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span>Steel Weight Calculator (8 g/cm³)</span>
+          </button>
+          <button type="button" onclick="resetEnquiryForm()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Clear Form</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Quick Theoretical Steel Weight Calculator -->
+      <div id="weight-helper-drawer" class="hidden bg-navy-900 text-white rounded-xl border border-slate-700 shadow-md p-5">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-navy-950 font-mono text-xs font-bold">ρ = 8 g/cm³</span>
+            <h3 class="font-bold text-sm sm:text-base">Quick Theoretical Steel Weight Calculator</h3>
+          </div>
+          <button type="button" onclick="toggleWeightHelper()" class="text-slate-400 hover:text-white p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Section Shape</label>
+            <select id="calc-shape" onchange="runStandaloneCalc()" class="w-full rounded-lg bg-navy-850 border border-slate-600 text-white text-sm px-3 py-2 focus:outline-none focus:border-amber-500">
+              <option value="plate">Plate / Sheet / Coil</option>
+              <option value="round">Round Bar (Solid)</option>
+              <option value="pipe">Pipe / Hollow Tube</option>
+            </select>
+          </div>
+          <div>
+            <label id="calc-dim1-label" class="block text-xs text-slate-300 mb-1">Thickness (mm)</label>
+            <input type="number" id="calc-dim1" value="12" min="0" step="any" oninput="runStandaloneCalc()" class="w-full rounded-lg bg-navy-850 border border-slate-600 text-white font-mono text-sm px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div id="calc-dim2-wrap">
+            <label id="calc-dim2-label" class="block text-xs text-slate-300 mb-1">Width (mm)</label>
+            <input type="number" id="calc-dim2" value="1500" min="0" step="any" oninput="runStandaloneCalc()" class="w-full rounded-lg bg-navy-850 border border-slate-600 text-white font-mono text-sm px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label id="calc-dim3-label" class="block text-xs text-slate-300 mb-1">Length (mm)</label>
+            <input type="number" id="calc-dim3" value="6000" min="0" step="any" oninput="runStandaloneCalc()" class="w-full rounded-lg bg-navy-850 border border-slate-600 text-white font-mono text-sm px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Pieces / Qty</label>
+            <input type="number" id="calc-pcs" value="1" min="1" step="1" oninput="runStandaloneCalc()" class="w-full rounded-lg bg-navy-850 border border-slate-600 text-white font-mono text-sm px-3 py-2 focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="bg-navy-950 border border-amber-500/40 rounded-lg p-2.5 text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Estimated Total Weight</div>
+            <div id="calc-output" class="font-mono text-base font-bold text-amber-400">864.00 Kg (0.864 MT)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Enquiry Form -->
+      <form id="enquiry-form" onsubmit="handleEnquirySubmit(event)" class="space-y-6">
+        
+        <!-- SECTION 1: CLIENT & METADATA DETAILS -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-mono text-xs">01</span>
+              Client & Dispatch Details
+            </h3>
+            <span class="text-xs text-slate-500">* Required fields</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Company Name -->
+            <div class="sm:col-span-2">
+              <label for="companyName" class="block text-xs font-semibold text-slate-700 mb-1">Company / Buyer Name <span class="text-red-500">*</span></label>
+              <input type="text" id="companyName" required placeholder="e.g., Larsen & Toubro Heavy Engineering" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Contact Person -->
+            <div>
+              <label for="contactPerson" class="block text-xs font-semibold text-slate-700 mb-1">Contact Person <span class="text-red-500">*</span></label>
+              <input type="text" id="contactPerson" required placeholder="e.g., Rajesh Kulkarni (Purchase)" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Phone / WhatsApp -->
+            <div>
+              <label for="phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone / WhatsApp <span class="text-red-500">*</span></label>
+              <input type="tel" id="phone" required placeholder="+91 98201 XXXXX" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label for="email" class="block text-xs font-semibold text-slate-700 mb-1">Official Email</label>
+              <input type="email" id="email" placeholder="procurement@company.com" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- GSTIN -->
+            <div>
+              <label for="gstin" class="block text-xs font-semibold text-slate-700 mb-1">GSTIN <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input type="text" id="gstin" maxlength="15" placeholder="27AAACD1234F1Z5" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Broker Name -->
+            <div>
+              <label for="brokerName" class="block text-xs font-semibold text-slate-700 mb-1">Broker Name <span class="text-slate-400 font-normal">(Optional / Direct)</span></label>
+              <input type="text" id="brokerName" placeholder="e.g., Direct / Sharma Steel Brokers" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Delivery Location / City -->
+            <div>
+              <label for="deliveryLocation" class="block text-xs font-semibold text-slate-700 mb-1">Delivery Location / Plant <span class="text-red-500">*</span></label>
+              <input type="text" id="deliveryLocation" required placeholder="e.g., Chakan MIDC, Pune / Ex-Taloja" class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+
+            <!-- Enquiry Source & Priority -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="enquirySource" class="block text-xs font-semibold text-slate-700 mb-1">Source</label>
+                <select id="enquirySource" class="w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500">
+                  <option value="Website">Website</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Broker">Broker</option>
+                  <option value="IndiaMART">IndiaMART</option>
+                  <option value="Direct Call">Direct Call</option>
+                  <option value="Walk-in">Walk-in</option>
+                </select>
+              </div>
+              <div>
+                <label for="urgency" class="block text-xs font-semibold text-slate-700 mb-1">Priority</label>
+                <select id="urgency" class="w-full rounded-lg border border-slate-300 px-2.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500">
+                  <option value="Standard">Standard</option>
+                  <option value="Urgent (24h)">Urgent (24h)</option>
+                  <option value="Immediate / Breakdown">Breakdown</option>
+                  <option value="Project Tender">Tender</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: MULTI-LINE STEEL ITEM BUILDER -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-navy-900 text-white font-mono text-xs">02</span>
+                Steel Material Line Items
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Specify grades, dimensions, quantities, and Taloja processing / testing services.</p>
+            </div>
+            <button type="button" onclick="addLineItem()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>+ Add Steel Line Item</span>
+            </button>
+          </div>
+
+          <!-- Shared Datalist for Steel Grades -->
+          <datalist id="steel-grades-list">
+            <option value="IS 2062 E250">
+            <option value="IS 2062 E350">
+            <option value="ASTM A516 Gr 60 (Boiler Quality)">
+            <option value="ASTM A516 Gr 70 (Boiler Quality)">
+            <option value="Raex 400 (Wear Resistant)">
+            <option value="Raex 500 (Wear Resistant)">
+            <option value="Abrex 400">
+            <option value="ASTM A36">
+            <option value="C45 Carbon Steel">
+            <option value="ASTM A387 Gr 11 / 22 Alloy Steel">
+            <option value="EN10025 S275JR">
+            <option value="ASTM A106 Gr B (Seamless Pipe)">
+          </datalist>
+
+          <!-- Line Items Container -->
+          <div id="line-items-container" class="divide-y divide-slate-200">
+            <!-- Dynamic line item cards will be injected here -->
+          </div>
+
+          <!-- Summary Footer Bar inside Line Item Builder -->
+          <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-xs sm:text-sm">
+              <span class="text-slate-400">Total Line Items: <strong id="summary-item-count" class="text-white font-mono">1</strong></span>
+              <span class="text-slate-600">|</span>
+              <span class="text-slate-400">Est. Theoretical Weight: <strong id="summary-total-weight" class="text-amber-400 font-mono">0.000 MT</strong></span>
+            </div>
+            <button type="button" onclick="addLineItem()" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4">
+              + Add Another Grade / Size
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 3: COMMERCIAL NOTES, TARGET DATE & SUBMIT -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-end">
+            <div class="lg:col-span-2">
+              <label for="notes" class="block text-xs font-semibold text-slate-700 mb-1">Technical / Commercial Notes (Payment Terms, TPI Agency, Tolerance, Make Preference)</label>
+              <textarea id="notes" rows="2" placeholder="e.g., Require IBR Form III-C / TPI by Lloyds or Bureau Veritas. Prefer SAIL / JSPL / AMNS India / SSAB origin." class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500"></textarea>
+            </div>
+            <div>
+              <label for="targetDate" class="block text-xs font-semibold text-slate-700 mb-1">Target Delivery Date</label>
+              <input type="date" id="targetDate" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+            </div>
+          </div>
+
+          <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p class="text-xs text-slate-500">
+              Submitting generates an official <span class="font-mono font-semibold text-slate-700">DM-ENQ-2026-XXXX</span> reference ID and syncs with your configured storage.
+            </p>
+            <button type="submit" id="submit-enquiry-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-navy-950 font-extrabold text-sm tracking-wide shadow-md transition cursor-pointer">
+              <svg id="submit-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="submit-btn-text">GENERATE RFQ & LOG ENQUIRY</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: ENQUIRY LOG & TRACKER                             -->
+    <!-- ========================================================= -->
+    <section id="view-tracker" class="hidden space-y-5">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Total Enquiries</div>
+          <div id="kpi-total" class="text-2xl font-extrabold font-mono text-navy-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-amber-600 uppercase">Pending Quote</div>
+          <div id="kpi-pending" class="text-2xl font-extrabold font-mono text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-blue-600 uppercase">Quoted / Negotiating</div>
+          <div id="kpi-quoted" class="text-2xl font-extrabold font-mono text-blue-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-semibold text-emerald-600 uppercase">Order Won (PO)</div>
+          <div id="kpi-won" class="text-2xl font-extrabold font-mono text-emerald-600 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Filter, Search & Export Toolbar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+          <!-- Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="text" id="tracker-search" oninput="renderTrackerTable()" placeholder="Search Enquiry ID, Company, Grade (e.g. A516, Raex)..." class="w-full pl-9 pr-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+          </div>
+
+          <!-- Status Filter -->
+          <select id="tracker-status-filter" onchange="renderTrackerTable()" class="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-medium text-slate-700 focus:outline-none focus:border-amber-500">
+            <option value="ALL">All Statuses</option>
+            <option value="New / Pending Quote">New / Pending Quote</option>
+            <option value="Quoted">Quoted</option>
+            <option value="Negotiation">Negotiation</option>
+            <option value="Order Won">Order Won</option>
+            <option value="Closed / Lost">Closed / Lost</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="syncFromGoogleSheets(true)" id="tracker-sync-btn" class="hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Refresh Sheet</span>
+          </button>
+          <button type="button" onclick="exportEnquiriesCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Enquiries Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Enquiry ID & Date</th>
+                <th class="py-3.5 px-4">Client & Destination</th>
+                <th class="py-3.5 px-4">Material & Grades Summary</th>
+                <th class="py-3.5 px-4">Est. Weight / Qty</th>
+                <th class="py-3.5 px-4">Priority</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Rows dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+        <div id="tracker-empty-state" class="hidden py-12 px-4 text-center">
+          <p class="text-slate-500 font-medium">No matching enquiries found.</p>
+          <p class="text-xs text-slate-400 mt-1">Try adjusting your search or filter criteria, or log a new RFQ.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 Dmsons Metal Pvt. Ltd. • Structural, Boiler Quality, Wear Resistant & Alloy Steel Stockholders.</span>
+      <span class="font-mono text-slate-400">ISO 9001:2015 Certified • Mumbai | Taloja</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- RFQ SUMMARY & WHATSAPP/EMAIL MODAL                        -->
+  <!-- ========================================================= -->
+  <div id="rfq-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Dmsons Metal Pvt. Ltd.</span>
+          <h3 id="modal-enq-title" class="text-base sm:text-lg font-bold">RFQ Summary: DM-ENQ-2026-XXXX</h3>
+        </div>
+        <button type="button" onclick="closeRfqModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-3 text-emerald-800 text-xs sm:text-sm">
+          <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Enquiry recorded in Dmsons Portal. Ready to share with Sales Desk, Taloja Stockyard, or Client via WhatsApp/Email.</span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Formatted RFQ Dispatch Message</label>
+            <span class="text-[11px] text-slate-400 font-mono">Plain-Text / WhatsApp Ready</span>
+          </div>
+          <pre id="modal-formatted-text" class="bg-slate-900 text-slate-100 font-mono text-xs p-4 rounded-xl overflow-x-auto whitespace-pre-wrap leading-relaxed border border-slate-700"></pre>
+        </div>
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="closeRfqModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold">
+          Close
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="copyRfqText()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>Copy for WhatsApp / Email</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- GOOGLE SHEETS CLOUD SYNC SETTINGS MODAL                   -->
+  <!-- ========================================================= -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-500">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Shared Team Database Integration</span>
+          <h3 class="text-base sm:text-lg font-bold">Google Sheets Cloud Sync Settings</h3>
+        </div>
+        <button type="button" onclick="closeSyncModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- URL Configuration Card -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="gs-url-input" class="text-xs font-bold uppercase tracking-wider text-navy-900">Google Apps Script Web App URL</label>
+            <span id="modal-sync-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300">Currently in Local Mode</span>
+          </div>
+          <input type="url" id="gs-url-input" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+          <div class="flex flex-wrap items-center gap-2.5 pt-1">
+            <button type="button" onclick="saveGoogleSheetUrl()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              <span>Save & Connect</span>
+            </button>
+            <button type="button" onclick="testGoogleSheetConnection()" id="test-conn-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+              <span>Test & Pull Sheet Data</span>
+            </button>
+            <button type="button" onclick="clearGoogleSheetUrl()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer ml-auto">
+              <span>Disconnect (Revert to Local)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Setup Instructions & Copyable Apps Script -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-navy-900">Backend Google Apps Script (Paste into Extensions → Apps Script)</h4>
+              <p class="text-xs text-slate-500">Create a Google Sheet tab named <code class="font-mono bg-slate-100 px-1 rounded text-slate-800">Enquiries</code> with headers A1:Q1, deploy as Web App (Access: <strong>Anyone</strong>), and paste the URL above.</p>
+            </div>
+            <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-extrabold shadow-sm transition shrink-0 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>Copy Apps Script</span>
+            </button>
+          </div>
+
+          <div class="text-[11px] font-mono bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-slate-700 overflow-x-auto">
+            <strong>Row 1 Headers (A1:Q1):</strong> Enquiry ID | Date | Company Name | Contact Person | Phone | Email | GSTIN | Broker Name | Source | Total Weight (MT) | Items Summary | Items JSON | Delivery Location | Target Date | Priority | Status | Notes
+          </div>
+
+          <pre id="apps-script-source" class="bg-slate-900 text-slate-100 font-mono text-xs p-4 rounded-xl overflow-x-auto max-h-60 leading-relaxed border border-slate-700">const SHEET_NAME = 'Enquiries';
+
+function doGet(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet.getDataRange().getValues();
+  const enquiries = [];
+
+  for (let i = 1; i &lt; data.length; i++) {
+    const row = data[i];
+    if (!row[0]) continue;
+    enquiries.push({
+      id: row[0],
+      createdAt: row[1],
+      companyName: row[2],
+      contactPerson: row[3],
+      phone: row[4],
+      email: row[5],
+      gstin: row[6],
+      brokerName: row[7] || '',
+      enquirySource: row[8],
+      items: row[11] ? JSON.parse(row[11]) : [],
+      deliveryLocation: row[12],
+      targetDate: row[13],
+      urgency: row[14],
+      status: row[15] || 'New / Pending Quote',
+      notes: row[16]
+    });
+  }
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'success', data: enquiries.reverse() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const payload = JSON.parse(e.postData.contents);
+
+  if (payload.action === 'updateStatus') {
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i &lt; data.length; i++) {
+      if (data[i][0] === payload.id) {
+        sheet.getRange(i + 1, 16).setValue(payload.status);
+        return jsonResponse({ status: 'updated', id: payload.id });
+      }
+    }
+    return jsonResponse({ status: 'not_found' });
+  }
+
+  const totalMt = ((payload.items || []).reduce((s, i) =&gt; s + (Number(i.estWeightKg) || 0), 0) / 1000).toFixed(3);
+  const itemSummary = (payload.items || [])
+    .map(i =&gt; `${i.category} (${i.grade}) - ${i.thickness} [${i.qty} ${i.unit}]`)
+    .join(' | ');
+
+  sheet.appendRow([
+    payload.id,
+    payload.createdAt,
+    payload.companyName,
+    payload.contactPerson,
+    payload.phone,
+    payload.email || '',
+    payload.gstin || '',
+    payload.brokerName || '',
+    payload.enquirySource,
+    totalMt,
+    itemSummary,
+    JSON.stringify(payload.items || []),
+    payload.deliveryLocation,
+    payload.targetDate || '',
+    payload.urgency,
+    payload.status || 'New / Pending Quote',
+    payload.notes || ''
+  ]);
+
+  return jsonResponse({ status: 'saved', id: payload.id });
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeSyncModal()" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden textarea fallback for clipboard copy in sandboxed iframes -->
+  <textarea id="clipboard-buffer" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+  <script>
+    /**
+     * DMSONS METAL PVT. LTD. - B2B ENQUIRY PORTAL ENGINE
+     * Handles dynamic multi-line steel items, theoretical steel weight calculations (8 g/cm³),
+     * Google Sheets Cloud Sync via Google Apps Script + automatic localStorage fallback.
+     */
+
+    const STORAGE_KEY = 'dmsons_metal_enquiries_v1';
+    const GS_URL_STORAGE_KEY = 'dmsons_gs_url';
+    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbyAdVIFyXOOZaqF9uWjrGBWqTjuk8S1jq5cA5q5nkkY0ljdyJp7qrL3R8ZmO37O5Vl97Q/exec';
+    const STEEL_DENSITY = 8; // g/cm³ (8 / 1,000,000,000 for MT from mm³)
+
+    // Pre-populated realistic Dmsons Metal Pvt. Ltd. enquiries
+    const SAMPLE_ENQUIRIES = [
+      {
+        id: 'DM-ENQ-2026-1041',
+        createdAt: '2026-12-28T11:15:00',
+        companyName: 'Godrej Process Equipment',
+        contactPerson: 'Vikram Deshmukh',
+        phone: '+91 98204 55120',
+        email: 'v.deshmukh@godrejpe.example.com',
+        gstin: '27AAACG1395D1Z2',
+        brokerName: 'Direct',
+        deliveryLocation: 'Dahej SEZ, Gujarat',
+        enquirySource: 'Direct Call',
+        urgency: 'Urgent (24h)',
+        targetDate: '2027-01-08',
+        status: 'Quoted',
+        notes: 'IBR Form III-C mandatory. Ultrasonic Testing as per ASTM A578 Level B.',
+        items: [
+          {
+            category: 'Steel Plates',
+            grade: 'ASTM A516 Gr 70 (Boiler Quality)',
+            thickness: '25',
+            width: '2500',
+            length: '10000',
+            qty: '18',
+            unit: 'MT',
+            estWeightKg: 18000,
+            vas: ['Ultrasonic Testing (UT)', 'Lab Testing / MTC']
+          },
+          {
+            category: 'Steel Plates',
+            grade: 'ASTM A387 Gr 11 / 22 Alloy Steel',
+            thickness: '16',
+            width: '2000',
+            length: '8000',
+            qty: '6',
+            unit: 'Pcs',
+            estWeightKg: 12057.6,
+            vas: ['Precision Cutting & Profiling', 'Ultrasonic Testing (UT)', 'Lab Testing / MTC']
+          }
+        ]
+      },
+      {
+        id: 'DM-ENQ-2026-1042',
+        createdAt: '2026-12-29T15:40:00',
+        companyName: 'Bharat Earth Movers & Infra Ltd.',
+        contactPerson: 'Sandeep Kulkarni',
+        phone: '+91 98192 77310',
+        email: 'purchase@bharatinfra.example.in',
+        gstin: '27AABCB4821M1Z9',
+        brokerName: 'Mehta Steel Associates',
+        deliveryLocation: 'Taloja MIDC / Ex-Works',
+        enquirySource: 'Broker',
+        urgency: 'Immediate / Breakdown',
+        targetDate: '2027-01-02',
+        status: 'New / Pending Quote',
+        notes: 'Need CNC Oxy-fuel / Plasma profile cutting for dumper liner plates as per DXF drawing.',
+        items: [
+          {
+            category: 'Steel Plates',
+            grade: 'Raex 400 (Wear Resistant)',
+            thickness: '12',
+            width: '2000',
+            length: '6000',
+            qty: '10',
+            unit: 'Pcs',
+            estWeightKg: 11304,
+            vas: ['Precision Cutting & Profiling', 'Lab Testing / MTC']
+          },
+          {
+            category: 'Round Bars',
+            grade: 'C45 Carbon Steel',
+            thickness: '110',
+            width: '',
+            length: '6000',
+            qty: '4.5',
+            unit: 'MT',
+            estWeightKg: 4500,
+            vas: ['Ultrasonic Testing (UT)']
+          }
+        ]
+      },
+      {
+        id: 'DM-ENQ-2026-1043',
+        createdAt: '2026-12-30T10:05:00',
+        companyName: 'Thyssenkrupp Industrial Solutions (Vendor)',
+        contactPerson: 'Neha Joshi',
+        phone: '+91 97690 33491',
+        email: 'neha.joshi@tkis-vendor.example.com',
+        gstin: '27AAACT3412K1Z4',
+        brokerName: 'Direct',
+        deliveryLocation: 'Pimpri-Chinchwad, Pune',
+        enquirySource: 'IndiaMART',
+        urgency: 'Project Tender',
+        targetDate: '2027-01-20',
+        status: 'Order Won',
+        notes: 'SAIL / JSPL mill test certificate required with 3.1 EN10204 certification.',
+        items: [
+          {
+            category: 'Structural Steel',
+            grade: 'IS 2062 E350',
+            thickness: 'ISMB 300',
+            width: '140',
+            length: '12000',
+            qty: '32',
+            unit: 'MT',
+            estWeightKg: 32000,
+            vas: ['Lab Testing / MTC']
+          },
+          {
+            category: 'Seamless/ERW Pipes',
+            grade: 'ASTM A106 Gr B (Seamless Pipe)',
+            thickness: 'Sch 40 / 6" NB',
+            width: '',
+            length: '6000',
+            qty: '180',
+            unit: 'Meters',
+            estWeightKg: 5076,
+            vas: ['Lab Testing / MTC', 'Indenting / Mill Order']
+          }
+        ]
+      }
+    ];
+
+    let enquiries = [];
+    let lineItemCounter = 0;
+
+    // Initialize portal on DOM ready
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadEnquiriesFromStorage();
+      addLineItem(); // Start with 1 clean line item
+      setDefaultTargetDate();
+      updateCloudStatusUI();
+      renderTrackerTable();
+      updateTrackerCounters();
+
+      // Auto-sync from Google Sheets on boot if URL is configured
+      if (getGoogleSheetUrl()) {
+        await syncFromGoogleSheets(false);
+      }
+    });
+
+    function loadEnquiriesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            enquiries = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Storage read error:', err);
+      }
+      enquiries = [...SAMPLE_ENQUIRIES];
+      saveEnquiriesToStorage();
+    }
+
+    function setDefaultTargetDate() {
+      const targetInput = document.getElementById('targetDate');
+      if (!targetInput) return;
+      const future = new Date();
+      future.setDate(future.getDate() + 7);
+      targetInput.value = future.toISOString().slice(0, 10);
+    }
+
+    // =========================================================
+    // GOOGLE SHEETS CLOUD SYNC ENGINE
+    // =========================================================
+    function getGoogleSheetUrl() {
+      try {
+        const saved = localStorage.getItem(GS_URL_STORAGE_KEY);
+        return saved !== null ? saved.trim() : DEFAULT_GS_URL;
+      } catch (e) {
+        return DEFAULT_GS_URL;
+      }
+    }
+
+    function updateCloudStatusUI() {
+      const url = getGoogleSheetUrl();
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-label');
+      const syncNowBtn = document.getElementById('sync-now-btn');
+      const trackerSyncBtn = document.getElementById('tracker-sync-btn');
+      const modalBadge = document.getElementById('modal-sync-badge');
+
+      if (url) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        label.className = 'text-emerald-300';
+        label.textContent = 'Google Sheets Connected';
+        syncNowBtn.classList.remove('hidden');
+        if (trackerSyncBtn) trackerSyncBtn.classList.remove('hidden');
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+          modalBadge.textContent = 'Google Sheets Connected';
+        }
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        label.className = 'text-amber-300';
+        label.textContent = 'Local Mode';
+        syncNowBtn.classList.add('hidden');
+        if (trackerSyncBtn) trackerSyncBtn.classList.add('hidden');
+        if (modalBadge) {
+          modalBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-300';
+          modalBadge.textContent = 'Currently in Local Mode';
+        }
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('gs-url-input').value = getGoogleSheetUrl();
+      updateCloudStatusUI();
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    function saveGoogleSheetUrl() {
+      const val = (document.getElementById('gs-url-input').value || '').trim();
+      if (!val) {
+        showToast('Please enter a valid Google Apps Script Web App URL.', 'warning');
+        return;
+      }
+      if (!val.startsWith('https://script.google.com/')) {
+        showToast('URL should start with https://script.google.com/...', 'warning');
+        return;
+      }
+      localStorage.setItem(GS_URL_STORAGE_KEY, val);
+      updateCloudStatusUI();
+      showToast('Google Sheets Web App URL saved!', 'success');
+      syncFromGoogleSheets(true);
+    }
+
+    function clearGoogleSheetUrl() {
+      localStorage.setItem(GS_URL_STORAGE_KEY, '');
+      document.getElementById('gs-url-input').value = '';
+      updateCloudStatusUI();
+      showToast('Disconnected from Google Sheets. Reverted to Local Mode.', 'info');
+    }
+
+    async function testGoogleSheetConnection() {
+      const inputVal = (document.getElementById('gs-url-input').value || '').trim();
+      if (!inputVal) {
+        showToast('Paste your Web App URL first before testing.', 'warning');
+        return;
+      }
+      localStorage.setItem(GS_URL_STORAGE_KEY, inputVal);
+      updateCloudStatusUI();
+      await syncFromGoogleSheets(true);
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('apps-script-source').textContent;
+      const buffer = document.getElementById('clipboard-buffer');
+      buffer.value = code;
+      buffer.select();
+      buffer.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Google Apps Script code copied to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not auto-copy. Please select and copy the script manually.', 'warning');
+      }
+    }
+
+    async function syncFromGoogleSheets(notifyUser = true) {
+      const url = getGoogleSheetUrl();
+      if (!url) return;
+
+      const syncIcon = document.getElementById('sync-now-icon');
+      const testBtn = document.getElementById('test-conn-btn');
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      if (testBtn) {
+        testBtn.disabled = true;
+        testBtn.textContent = 'Syncing...';
+      }
+
+      try {
+        const response = await fetch(url, { method: 'GET' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+
+        if (result && result.status === 'success' && Array.isArray(result.data)) {
+          enquiries = result.data;
+          saveEnquiriesToStorage(); // Keep local cache updated for offline fallback
+          updateTrackerCounters();
+          renderTrackerTable();
+          if (notifyUser) {
+            showToast(`Synced ${enquiries.length} enquiries from Google Sheets.`, 'success');
+          }
+        } else {
+          throw new Error('Unexpected response format from Google Sheet');
+        }
+      } catch (err) {
+        console.error('Google Sheets GET error:', err);
+        if (notifyUser) {
+          showToast('Cloud sync failed. Showing cached local enquiries.', 'warning');
+        }
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        if (testBtn) {
+          testBtn.disabled = false;
+          testBtn.textContent = 'Test & Pull Sheet Data';
+        }
+      }
+    }
+
+    async function postEnquiryToGoogleSheets(enq) {
+      const url = getGoogleSheetUrl();
+      if (!url) return false;
+
+      try {
+        // Using text/plain avoids CORS preflight OPTIONS requests in Google Apps Script
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(enq)
+        });
+        const result = await response.json();
+        return result && result.status === 'saved';
+      } catch (err) {
+        console.error('Google Sheets POST error:', err);
+        return false;
+      }
+    }
+
+    async function updateStatusInGoogleSheets(id, newStatus) {
+      const url = getGoogleSheetUrl();
+      if (!url) return false;
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            id: id,
+            status: newStatus
+          })
+        });
+        const result = await response.json();
+        return result && result.status === 'updated';
+      } catch (err) {
+        console.error('Google Sheets Status Update error:', err);
+        return false;
+      }
+    }
+
+    function saveEnquiriesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(enquiries));
+      } catch (err) {
+        console.error('Storage write error:', err);
+      }
+    }
+
+    // Tab Switching Logic
+    function switchTab(tab) {
+      const entryView = document.getElementById('view-entry');
+      const trackerView = document.getElementById('view-tracker');
+      const btnEntry = document.getElementById('tab-btn-entry');
+      const btnTracker = document.getElementById('tab-btn-tracker');
+
+      if (tab === 'entry') {
+        entryView.classList.remove('hidden');
+        trackerView.classList.add('hidden');
+        btnEntry.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow';
+        btnTracker.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      } else {
+        entryView.classList.add('hidden');
+        trackerView.classList.remove('hidden');
+        btnTracker.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-amber-500 text-navy-950 shadow';
+        btnEntry.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-300 hover:text-white';
+        renderTrackerTable();
+      }
+    }
+
+    // Toggle Quick Weight Calculator Drawer
+    function toggleWeightHelper() {
+      const drawer = document.getElementById('weight-helper-drawer');
+      drawer.classList.toggle('hidden');
+      runStandaloneCalc();
+    }
+
+    function runStandaloneCalc() {
+      const shape = document.getElementById('calc-shape').value;
+      const d1 = parseFloat(document.getElementById('calc-dim1').value) || 0;
+      const d2 = parseFloat(document.getElementById('calc-dim2').value) || 0;
+      const d3 = parseFloat(document.getElementById('calc-dim3').value) || 0;
+      const pcs = parseFloat(document.getElementById('calc-pcs').value) || 1;
+
+      const d1Label = document.getElementById('calc-dim1-label');
+      const d2Label = document.getElementById('calc-dim2-label');
+      const d2Wrap = document.getElementById('calc-dim2-wrap');
+      const d3Label = document.getElementById('calc-dim3-label');
+
+      let singleKg = 0;
+
+      if (shape === 'plate') {
+        d1Label.textContent = 'Thickness (mm)';
+        d2Label.textContent = 'Width (mm)';
+        d3Label.textContent = 'Length (mm)';
+        d2Wrap.classList.remove('opacity-40', 'pointer-events-none');
+        // Weight in Kg = (t * w * l * 8) / 1,000,000  (or / 1,000,000,000 for MT)
+        singleKg = (d1 * d2 * d3 * STEEL_DENSITY) / 1000000;
+      } else if (shape === 'round') {
+        d1Label.textContent = 'Diameter (mm)';
+        d2Label.textContent = 'Width (N/A)';
+        d3Label.textContent = 'Length (mm)';
+        d2Wrap.classList.add('opacity-40', 'pointer-events-none');
+        // Area = pi * (d/2)^2 mm²; Weight kg = Area * Length(mm) * 8 / 1,000,000
+        const radius = d1 / 2;
+        singleKg = (Math.PI * radius * radius * d3 * STEEL_DENSITY) / 1000000;
+      } else if (shape === 'pipe') {
+        d1Label.textContent = 'Outer Dia OD (mm)';
+        d2Label.textContent = 'Wall Thick WT (mm)';
+        d3Label.textContent = 'Length (mm)';
+        d2Wrap.classList.remove('opacity-40', 'pointer-events-none');
+        // Pipe formula using density = 8: pi * (OD - WT) * WT * 8 * Length(mm) / 1,000,000
+        singleKg = Math.max(0, (Math.PI * (d1 - d2) * d2 * STEEL_DENSITY * d3) / 1000000);
+      }
+
+      const totalKg = singleKg * pcs;
+      const totalMt = totalKg / 1000;
+      document.getElementById('calc-output').textContent = `${totalKg.toFixed(2)} Kg (${totalMt.toFixed(3)} MT)`;
+    }
+
+    // Dynamic Multi-Line Steel Item Builder
+    function addLineItem() {
+      lineItemCounter++;
+      const rowId = `line-item-${lineItemCounter}`;
+      const container = document.getElementById('line-items-container');
+
+      const rowHtml = `
+        <div id="${rowId}" class="p-4 sm:p-5 bg-white hover:bg-slate-50/70 transition-colors line-item-row" data-row-id="${rowId}">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="item-index-badge px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-mono text-xs font-bold">ITEM #1</span>
+              <span class="row-weight-pill text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded border border-slate-200">Est. Weight: 0.00 Kg (0.000 MT)</span>
+            </div>
+            <button type="button" onclick="removeLineItem('${rowId}')" class="text-xs font-semibold text-slate-400 hover:text-red-600 flex items-center gap-1 px-2 py-1 rounded hover:bg-red-50 transition" title="Remove Item">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <span class="hidden sm:inline">Remove</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <!-- Product Category -->
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Product Category *</label>
+              <select name="category" onchange="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:border-amber-500">
+                <option value="Steel Plates">Steel Plates</option>
+                <option value="Hot Rolled Coils">Hot Rolled Coils</option>
+                <option value="Seamless/ERW Pipes">Seamless/ERW Pipes</option>
+                <option value="Round Bars">Round Bars</option>
+                <option value="Structural Steel">Structural Steel</option>
+              </select>
+            </div>
+
+            <!-- Steel Grade -->
+            <div class="lg:col-span-3">
+              <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Steel Grade / Spec *</label>
+              <input type="text" name="grade" list="steel-grades-list" required placeholder="Select or type grade..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <!-- Dimensions (Thickness/Dia, Width, Length) -->
+            <div class="lg:col-span-4 grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1" title="Thickness, Diameter or Pipe Schedule">Thick / Dia *</label>
+                <input type="text" name="thickness" required placeholder="e.g. 16 mm" oninput="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-mono focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Width (mm)</label>
+                <input type="text" name="width" placeholder="e.g. 2000" oninput="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-mono focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Length (mm)</label>
+                <input type="text" name="length" placeholder="e.g. 6000" oninput="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-mono focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+
+            <!-- Quantity & Unit -->
+            <div class="lg:col-span-2 grid grid-cols-2 gap-1.5">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Qty *</label>
+                <input type="number" name="qty" required min="0.01" step="any" value="1" oninput="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-mono font-semibold focus:outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-600 mb-1">Unit</label>
+                <select name="unit" onchange="recalculateRowWeight('${rowId}')" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-sm bg-white font-semibold focus:outline-none focus:border-amber-500">
+                  <option value="MT">MT</option>
+                  <option value="Pcs">Pcs</option>
+                  <option value="Kg">Kg</option>
+                  <option value="Meters">Meters</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value-Added Services Checkboxes -->
+          <div class="mt-3 pt-2.5 border-t border-dashed border-slate-200 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Value-Added Services:</span>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" name="vas" value="Precision Cutting & Profiling" class="rounded text-amber-500 focus:ring-amber-500 w-3.5 h-3.5" />
+              <span>Precision Cutting & Profiling</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" name="vas" value="Ultrasonic Testing (UT)" class="rounded text-amber-500 focus:ring-amber-500 w-3.5 h-3.5" />
+              <span>Ultrasonic Testing (UT)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" name="vas" value="Lab Testing / MTC" class="rounded text-amber-500 focus:ring-amber-500 w-3.5 h-3.5" />
+              <span>Lab Testing / MTC</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" name="vas" value="Indenting / Mill Order" class="rounded text-amber-500 focus:ring-amber-500 w-3.5 h-3.5" />
+              <span>Indenting / Mill Order</span>
+            </label>
+          </div>
+        </div>
+      `;
+
+      container.insertAdjacentHTML('beforeend', rowHtml);
+      renumberLineItems();
+      recalculateRowWeight(rowId);
+    }
+
+    function removeLineItem(rowId) {
+      const rows = document.querySelectorAll('.line-item-row');
+      if (rows.length <= 1) {
+        showToast('At least one steel line item is required for an enquiry.', 'warning');
+        return;
+      }
+      const el = document.getElementById(rowId);
+      if (el) el.remove();
+      renumberLineItems();
+      updateTotalFormSummary();
+    }
+
+    function renumberLineItems() {
+      const rows = document.querySelectorAll('.line-item-row');
+      rows.forEach((row, idx) => {
+        const badge = row.querySelector('.item-index-badge');
+        if (badge) badge.textContent = `ITEM #${idx + 1}`;
+      });
+      document.getElementById('summary-item-count').textContent = rows.length;
+    }
+
+    // Parse numeric value safely from strings like "16 mm" or "2500"
+    function parseNum(val) {
+      if (!val) return 0;
+      const match = String(val).match(/[\d.]+/);
+      return match ? parseFloat(match[0]) : 0;
+    }
+
+    // Auto-calculate theoretical steel weight per row using 8 g/cm³ (8 / 1,000,000,000 for MT)
+    function recalculateRowWeight(rowId) {
+      const row = document.getElementById(rowId);
+      if (!row) return 0;
+
+      const category = row.querySelector('[name="category"]').value;
+      const t = parseNum(row.querySelector('[name="thickness"]').value);
+      const w = parseNum(row.querySelector('[name="width"]').value);
+      const l = parseNum(row.querySelector('[name="length"]').value);
+      const qty = parseFloat(row.querySelector('[name="qty"]').value) || 0;
+      const unit = row.querySelector('[name="unit"]').value;
+
+      let estWeightKg = 0;
+
+      if (unit === 'MT') {
+        estWeightKg = qty * 1000;
+      } else if (unit === 'Kg') {
+        estWeightKg = qty;
+      } else if (unit === 'Pcs') {
+        if (category === 'Round Bars' && t > 0 && l > 0) {
+          const r = t / 2;
+          estWeightKg = ((Math.PI * r * r * l * STEEL_DENSITY) / 1000000) * qty;
+        } else if (t > 0 && w > 0 && l > 0) {
+          // Plates / Coils / Flats
+          estWeightKg = ((t * w * l * STEEL_DENSITY) / 1000000) * qty;
+        }
+      } else if (unit === 'Meters') {
+        if (category === 'Round Bars' && t > 0) {
+          const r = t / 2;
+          estWeightKg = ((Math.PI * r * r * 1000 * STEEL_DENSITY) / 1000000) * qty;
+        } else if (t > 0 && w > 0) {
+          estWeightKg = ((t * w * 1000 * STEEL_DENSITY) / 1000000) * qty;
+        }
+      }
+
+      row.dataset.estWeightKg = estWeightKg.toFixed(2);
+      const pill = row.querySelector('.row-weight-pill');
+      const mt = estWeightKg / 1000;
+      pill.textContent = estWeightKg > 0
+        ? `Est. Weight: ${estWeightKg.toLocaleString('en-IN', { maximumFractionDigits: 1 })} Kg (${mt.toFixed(3)} MT)`
+        : `Est. Weight: Enter dimensions or MT/Kg`;
+
+      updateTotalFormSummary();
+      return estWeightKg;
+    }
+
+    function updateTotalFormSummary() {
+      let totalKg = 0;
+      document.querySelectorAll('.line-item-row').forEach(row => {
+        totalKg += parseFloat(row.dataset.estWeightKg || '0');
+      });
+      const totalMt = totalKg / 1000;
+      document.getElementById('summary-total-weight').textContent = `${totalMt.toFixed(3)} MT (${totalKg.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Kg)`;
+    }
+
+    // Form Submission & Unique Enquiry ID Generation
+    async function handleEnquirySubmit(event) {
+      event.preventDefault();
+
+      const submitBtn = document.getElementById('submit-enquiry-btn');
+      const submitBtnText = document.getElementById('submit-btn-text');
+      const originalText = submitBtnText.textContent;
+      submitBtn.disabled = true;
+      submitBtnText.textContent = getGoogleSheetUrl() ? 'SAVING TO GOOGLE SHEETS...' : 'SAVING ENQUIRY...';
+
+      const rows = document.querySelectorAll('.line-item-row');
+      const items = [];
+
+      rows.forEach(row => {
+        const vasChecked = Array.from(row.querySelectorAll('[name="vas"]:checked')).map(cb => cb.value);
+        items.push({
+          category: row.querySelector('[name="category"]').value,
+          grade: row.querySelector('[name="grade"]').value.trim(),
+          thickness: row.querySelector('[name="thickness"]').value.trim(),
+          width: row.querySelector('[name="width"]').value.trim(),
+          length: row.querySelector('[name="length"]').value.trim(),
+          qty: row.querySelector('[name="qty"]').value,
+          unit: row.querySelector('[name="unit"]').value,
+          estWeightKg: parseFloat(row.dataset.estWeightKg || '0'),
+          vas: vasChecked
+        });
+      });
+
+      // Generate unique ID: DM-ENQ-2026-XXXX
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const enquiryId = `DM-ENQ-2026-${randomNum}`;
+
+      const newEnquiry = {
+        id: enquiryId,
+        createdAt: new Date().toISOString(),
+        companyName: document.getElementById('companyName').value.trim(),
+        contactPerson: document.getElementById('contactPerson').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        gstin: document.getElementById('gstin').value.trim().toUpperCase(),
+        brokerName: document.getElementById('brokerName').value.trim(),
+        deliveryLocation: document.getElementById('deliveryLocation').value.trim(),
+        enquirySource: document.getElementById('enquirySource').value,
+        urgency: document.getElementById('urgency').value,
+        targetDate: document.getElementById('targetDate').value,
+        notes: document.getElementById('notes').value.trim(),
+        status: 'New / Pending Quote',
+        items
+      };
+
+      // Always save locally first as instant backup
+      enquiries.unshift(newEnquiry);
+      saveEnquiriesToStorage();
+
+      // If Google Sheets is connected, push to cloud
+      if (getGoogleSheetUrl()) {
+        const synced = await postEnquiryToGoogleSheets(newEnquiry);
+        if (synced) {
+          showToast(`Enquiry ${enquiryId} saved & synced to Google Sheets!`, 'success');
+        } else {
+          showToast(`Saved ${enquiryId} locally (Google Sheets unreachable).`, 'warning');
+        }
+      } else {
+        showToast(`Enquiry ${enquiryId} logged in Local Mode!`, 'success');
+      }
+
+      updateTrackerCounters();
+      renderTrackerTable();
+
+      submitBtn.disabled = false;
+      submitBtnText.textContent = originalText;
+
+      openRfqModal(newEnquiry);
+    }
+
+    function resetEnquiryForm() {
+      document.getElementById('enquiry-form').reset();
+      const container = document.getElementById('line-items-container');
+      container.innerHTML = '';
+      lineItemCounter = 0;
+      addLineItem();
+      setDefaultTargetDate();
+      showToast('Enquiry form cleared.', 'info');
+    }
+
+    // Format RFQ Summary for WhatsApp / Email Modal
+    function buildFormattedRfqText(enq) {
+      const dateStr = new Date(enq.createdAt).toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+
+      let totalKg = 0;
+      const itemLines = enq.items.map((item, idx) => {
+        totalKg += (item.estWeightKg || 0);
+        const dims = [
+          item.thickness ? `T/D: ${item.thickness}` : '',
+          item.width ? `W: ${item.width}mm` : '',
+          item.length ? `L: ${item.length}mm` : ''
+        ].filter(Boolean).join(' x ');
+
+        const vasText = item.vas && item.vas.length > 0 ? `\n   Services: ${item.vas.join(', ')}` : '';
+        const wtText = item.estWeightKg > 0 ? ` (~${(item.estWeightKg / 1000).toFixed(3)} MT)` : '';
+
+        return `${idx + 1}. *${item.category}* — ${item.grade}\n   Size: ${dims || 'As per spec'} | Qty: ${item.qty} ${item.unit}${wtText}${vasText}`;
+      }).join('\n\n');
+
+      return [
+        `*DMSONS METAL PVT. LTD. — SALES RFQ SUMMARY*`,
+        `Enquiry ID : ${enq.id}`,
+        `Date       : ${dateStr} | Priority: ${enq.urgency}`,
+        `Source     : ${enq.enquirySource}`,
+        `--------------------------------------------------`,
+        `*CLIENT DETAILS*`,
+        `Company    : ${enq.companyName}`,
+        `Contact    : ${enq.contactPerson} (${enq.phone})`,
+        enq.email ? `Email      : ${enq.email}` : null,
+        enq.gstin ? `GSTIN      : ${enq.gstin}` : null,
+        enq.brokerName ? `Broker     : ${enq.brokerName}` : null,
+        `Delivery   : ${enq.deliveryLocation}`,
+        enq.targetDate ? `Target Date: ${enq.targetDate}` : null,
+        `--------------------------------------------------`,
+        `*STEEL MATERIAL REQUIREMENTS*`,
+        itemLines,
+        `--------------------------------------------------`,
+        `Total Est. Weight : ${(totalKg / 1000).toFixed(3)} MT (${totalKg.toLocaleString('en-IN')} Kg)`,
+        enq.notes ? `Notes             : ${enq.notes}` : null,
+        `--------------------------------------------------`,
+        `Dmsons Metal Pvt. Ltd. | Mumbai HQ & Taloja Stockyard`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openRfqModal(enq) {
+      document.getElementById('modal-enq-title').textContent = `RFQ Summary: ${enq.id}`;
+      document.getElementById('modal-formatted-text').textContent = buildFormattedRfqText(enq);
+      document.getElementById('rfq-modal').classList.remove('hidden');
+    }
+
+    function closeRfqModal() {
+      document.getElementById('rfq-modal').classList.add('hidden');
+    }
+
+    function copyRfqText() {
+      const text = document.getElementById('modal-formatted-text').textContent;
+      const buffer = document.getElementById('clipboard-buffer');
+      buffer.value = text;
+      buffer.select();
+      buffer.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('RFQ Summary copied! Ready to paste in WhatsApp or Email.', 'success');
+      } catch (err) {
+        showToast('Could not auto-copy. Please select and copy the text manually.', 'warning');
+      }
+    }
+
+    async function updateEnquiryStatus(id, newStatus) {
+      const target = enquiries.find(e => e.id === id);
+      if (target) {
+        target.status = newStatus;
+        saveEnquiriesToStorage();
+        updateTrackerCounters();
+        renderTrackerTable();
+
+        if (getGoogleSheetUrl()) {
+          showToast(`Syncing ${id} status to Google Sheets...`, 'info');
+          const synced = await updateStatusInGoogleSheets(id, newStatus);
+          if (synced) {
+            showToast(`${id} updated to "${newStatus}" in Google Sheets.`, 'success');
+          } else {
+            showToast(`Updated locally, but failed to sync ${id} to Sheet.`, 'warning');
+          }
+        } else {
+          showToast(`${id} status updated to "${newStatus}".`, 'info');
+        }
+      }
+    }
+
+    // =========================================================
+    // TRACKER TABLE, STATUS UPDATES & CSV EXPORT
+    // =========================================================
+    function updateTrackerCounters() {
+      document.getElementById('tracker-badge').textContent = enquiries.length;
+      document.getElementById('kpi-total').textContent = enquiries.length;
+      document.getElementById('kpi-pending').textContent = enquiries.filter(e => e.status === 'New / Pending Quote').length;
+      document.getElementById('kpi-quoted').textContent = enquiries.filter(e => e.status === 'Quoted' || e.status === 'Negotiation').length;
+      document.getElementById('kpi-won').textContent = enquiries.filter(e => e.status === 'Order Won').length;
+    }
+
+    function renderTrackerTable() {
+      const query = (document.getElementById('tracker-search').value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('tracker-status-filter').value;
+      const tbody = document.getElementById('tracker-table-body');
+      const emptyState = document.getElementById('tracker-empty-state');
+
+      const filtered = enquiries.filter(enq => {
+        const matchesStatus = statusFilter === 'ALL' || enq.status === statusFilter;
+        if (!matchesStatus) return false;
+        if (!query) return true;
+
+        const gradesBlob = enq.items.map(i => `${i.category} ${i.grade}`).join(' ').toLowerCase();
+        const searchBlob = `${enq.id} ${enq.companyName} ${enq.contactPerson} ${enq.brokerName || ''} ${enq.deliveryLocation} ${gradesBlob}`.toLowerCase();
+        return searchBlob.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(enq => {
+        const dateFormatted = new Date(enq.createdAt).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric'
+        });
+
+        const totalKg = enq.items.reduce((acc, i) => acc + (i.estWeightKg || 0), 0);
+        const primaryItem = enq.items[0];
+        const extraCount = enq.items.length - 1;
+
+        const priorityColors = {
+          'Immediate / Breakdown': 'bg-red-100 text-red-800 border-red-200',
+          'Urgent (24h)': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Project Tender': 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          'Standard': 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+        const pClass = priorityColors[enq.urgency] || priorityColors['Standard'];
+
+        const statusColors = {
+          'New / Pending Quote': 'bg-amber-50 text-amber-800 border-amber-300',
+          'Quoted': 'bg-blue-50 text-blue-800 border-blue-300',
+          'Negotiation': 'bg-purple-50 text-purple-800 border-purple-300',
+          'Order Won': 'bg-emerald-50 text-emerald-800 border-emerald-300',
+          'Closed / Lost': 'bg-slate-100 text-slate-600 border-slate-300'
+        };
+        const sClass = statusColors[enq.status] || statusColors['New / Pending Quote'];
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3.5 px-4 align-top">
+              <div class="font-mono font-bold text-navy-900 text-xs sm:text-sm">${enq.id}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${dateFormatted} • <span class="text-slate-600 font-medium">${enq.enquirySource}</span></div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="font-bold text-slate-900">${escapeHtml(enq.companyName)}</div>
+              <div class="text-xs text-slate-600">${escapeHtml(enq.contactPerson)} • <span class="font-mono">${escapeHtml(enq.phone)}</span></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">📍 ${escapeHtml(enq.deliveryLocation)}${enq.brokerName ? ` • 🤝 Broker: <span class="font-semibold text-slate-700">${escapeHtml(enq.brokerName)}</span>` : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <div class="font-semibold text-slate-800">${escapeHtml(primaryItem.grade)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(primaryItem.category)} (${escapeHtml(primaryItem.thickness)})</div>
+              ${extraCount > 0 ? `<span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-semibold bg-navy-900 text-amber-300 rounded">+${extraCount} more item${extraCount > 1 ? 's' : ''}</span>` : ''}
+            </td>
+            <td class="py-3.5 px-4 align-top font-mono">
+              <div class="font-bold text-slate-800">${(totalKg / 1000).toFixed(3)} MT</div>
+              <div class="text-[11px] text-slate-500">${enq.items.length} line item${enq.items.length > 1 ? 's' : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border ${pClass}">
+                ${escapeHtml(enq.urgency)}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 align-top">
+              <select onchange="updateEnquiryStatus('${enq.id}', this.value)" class="rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none ${sClass}">
+                <option value="New / Pending Quote" ${enq.status === 'New / Pending Quote' ? 'selected' : ''}>New / Pending Quote</option>
+                <option value="Quoted" ${enq.status === 'Quoted' ? 'selected' : ''}>Quoted</option>
+                <option value="Negotiation" ${enq.status === 'Negotiation' ? 'selected' : ''}>Negotiation</option>
+                <option value="Order Won" ${enq.status === 'Order Won' ? 'selected' : ''}>Order Won</option>
+                <option value="Closed / Lost" ${enq.status === 'Closed / Lost' ? 'selected' : ''}>Closed / Lost</option>
+              </select>
+            </td>
+            <td class="py-3.5 px-4 align-top text-right">
+              <button type="button" onclick="viewEnquiryById('${enq.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-500 hover:text-navy-950 text-slate-700 text-xs font-bold border border-slate-200 transition">
+                <span>View / Share RFQ</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function viewEnquiryById(id) {
+// ... existing code ... -->
