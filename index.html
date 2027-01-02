@@ -327,7 +327,7 @@
 
           <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <p class="text-xs text-slate-500">
-              Submitting generates an official <span class="font-mono font-semibold text-slate-700">DM-ENQ-2026-XXXX</span> reference ID and syncs with your configured storage.
+              Submitting generates a sequential monthly <span class="font-mono font-semibold text-slate-700">DMS-ENQ-MM-YYYY-0001</span> reference ID and syncs with your configured storage.
             </p>
             <button type="submit" id="submit-enquiry-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-navy-950 font-extrabold text-sm tracking-wide shadow-md transition cursor-pointer">
               <svg id="submit-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -448,7 +448,7 @@
       <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-500">
         <div>
           <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400">Dmsons Metal Pvt. Ltd.</span>
-          <h3 id="modal-enq-title" class="text-base sm:text-lg font-bold">RFQ Summary: DM-ENQ-2026-XXXX</h3>
+          <h3 id="modal-enq-title" class="text-base sm:text-lg font-bold">RFQ Summary: DMS-ENQ-01-2027-XXXX</h3>
         </div>
         <button type="button" onclick="closeRfqModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -653,14 +653,14 @@ function jsonResponse(obj) {
 
     const STORAGE_KEY = 'dmsons_metal_enquiries_v1';
     const GS_URL_STORAGE_KEY = 'dmsons_gs_url';
-    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbyAdVIFyXOOZaqF9uWjrGBWqTjuk8S1jq5cA5q5nkkY0ljdyJp7qrL3R8ZmO37O5Vl97Q/exec';
+    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbz5D6mie93zXgWcB5nQoRleVpwT39SWeMlSggdJgJJy5wZbNFZozSOe7ApArOpfzRKMLQ/exec';
     const STEEL_DENSITY = 8; // g/cm³ (8 / 1,000,000,000 for MT from mm³)
 
     // Pre-populated realistic Dmsons Metal Pvt. Ltd. enquiries
     const SAMPLE_ENQUIRIES = [
       {
-        id: 'DM-ENQ-2026-1041',
-        createdAt: '2026-12-28T11:15:00',
+        id: 'DMS-ENQ-01-2027-0001',
+        createdAt: '2027-01-01T11:15:00',
         companyName: 'Godrej Process Equipment',
         contactPerson: 'Vikram Deshmukh',
         phone: '+91 98204 55120',
@@ -699,8 +699,8 @@ function jsonResponse(obj) {
         ]
       },
       {
-        id: 'DM-ENQ-2026-1042',
-        createdAt: '2026-12-29T15:40:00',
+        id: 'DMS-ENQ-01-2027-0002',
+        createdAt: '2027-01-02T10:40:00',
         companyName: 'Bharat Earth Movers & Infra Ltd.',
         contactPerson: 'Sandeep Kulkarni',
         phone: '+91 98192 77310',
@@ -739,8 +739,8 @@ function jsonResponse(obj) {
         ]
       },
       {
-        id: 'DM-ENQ-2026-1043',
-        createdAt: '2026-12-30T10:05:00',
+        id: 'DMS-ENQ-01-2027-0003',
+        createdAt: '2027-01-02T14:05:00',
         companyName: 'Thyssenkrupp Industrial Solutions (Vendor)',
         contactPerson: 'Neha Joshi',
         phone: '+91 97690 33491',
@@ -970,7 +970,7 @@ function jsonResponse(obj) {
 
     async function postEnquiryToGoogleSheets(enq) {
       const url = getGoogleSheetUrl();
-      if (!url) return false;
+      if (!url) return null;
 
       try {
         // Using text/plain avoids CORS preflight OPTIONS requests in Google Apps Script
@@ -980,10 +980,10 @@ function jsonResponse(obj) {
           body: JSON.stringify(enq)
         });
         const result = await response.json();
-        return result && result.status === 'saved';
+        return result && result.status === 'saved' ? result : null;
       } catch (err) {
         console.error('Google Sheets POST error:', err);
-        return false;
+        return null;
       }
     }
 
@@ -1251,27 +1251,48 @@ function jsonResponse(obj) {
         }
       }
 
-      row.dataset.estWeightKg = estWeightKg.toFixed(2);
+      row.dataset.estWeightKg = String(estWeightKg);
       const pill = row.querySelector('.row-weight-pill');
-      const mt = estWeightKg / 1000;
-      pill.textContent = estWeightKg > 0
-        ? `Est. Weight: ${estWeightKg.toLocaleString('en-IN', { maximumFractionDigits: 1 })} Kg (${mt.toFixed(3)} MT)`
-        : `Est. Weight: Enter dimensions or MT/Kg`;
+      if (pill) {
+        pill.textContent = `Est. Weight: ${estWeightKg.toFixed(2)} Kg (${(estWeightKg / 1000).toFixed(3)} MT)`;
+      }
 
       updateTotalFormSummary();
       return estWeightKg;
     }
 
     function updateTotalFormSummary() {
+      const rows = document.querySelectorAll('.line-item-row');
       let totalKg = 0;
-      document.querySelectorAll('.line-item-row').forEach(row => {
+      rows.forEach(row => {
         totalKg += parseFloat(row.dataset.estWeightKg || '0');
       });
-      const totalMt = totalKg / 1000;
-      document.getElementById('summary-total-weight').textContent = `${totalMt.toFixed(3)} MT (${totalKg.toLocaleString('en-IN', { maximumFractionDigits: 0 })} Kg)`;
+      const totalMtEl = document.getElementById('summary-total-weight');
+      if (totalMtEl) {
+        totalMtEl.textContent = `${(totalKg / 1000).toFixed(3)} MT`;
+      }
     }
 
-    // Form Submission & Unique Enquiry ID Generation
+    // Generates next sequential 4-digit ID for the current month (e.g., DMS-ENQ-01-2027-0001)
+    function generateNextSequentialId(dateObj) {
+      const monthStr = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yearStr = String(dateObj.getFullYear());
+      const prefix = `DMS-ENQ-${monthStr}-${yearStr}-`;
+
+      let maxSeq = 0;
+      enquiries.forEach(e => {
+        if (e.id && e.id.startsWith(prefix)) {
+          const seqPart = parseInt(e.id.slice(prefix.length), 10);
+          if (!isNaN(seqPart) && seqPart > maxSeq) {
+            maxSeq = seqPart;
+          }
+        }
+      });
+
+      return `${prefix}${String(maxSeq + 1).padStart(4, '0')}`;
+    }
+
+    // Form Submission & Sequential Enquiry ID Generation
     async function handleEnquirySubmit(event) {
       event.preventDefault();
 
@@ -1299,13 +1320,13 @@ function jsonResponse(obj) {
         });
       });
 
-      // Generate unique ID: DM-ENQ-2026-XXXX
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
-      const enquiryId = `DM-ENQ-2026-${randomNum}`;
+      // Generate sequential ID for current month: DMS-ENQ-MM-YYYY-0001
+      const now = new Date();
+      let enquiryId = generateNextSequentialId(now);
 
       const newEnquiry = {
         id: enquiryId,
-        createdAt: new Date().toISOString(),
+        createdAt: now.toISOString(),
         companyName: document.getElementById('companyName').value.trim(),
         contactPerson: document.getElementById('contactPerson').value.trim(),
         phone: document.getElementById('phone').value.trim(),
@@ -1321,19 +1342,23 @@ function jsonResponse(obj) {
         items
       };
 
-      // Always save locally first as instant backup
-      enquiries.unshift(newEnquiry);
-      saveEnquiriesToStorage();
-
-      // If Google Sheets is connected, push to cloud
+      // If Google Sheets is connected, let the sheet assign the authoritative sequential ID so concurrent salespeople never collide
       if (getGoogleSheetUrl()) {
-        const synced = await postEnquiryToGoogleSheets(newEnquiry);
-        if (synced) {
+        const cloudResult = await postEnquiryToGoogleSheets(newEnquiry);
+        if (cloudResult && cloudResult.id) {
+          enquiryId = cloudResult.id;
+          newEnquiry.id = enquiryId;
+          enquiries.unshift(newEnquiry);
+          saveEnquiriesToStorage();
           showToast(`Enquiry ${enquiryId} saved & synced to Google Sheets!`, 'success');
         } else {
+          enquiries.unshift(newEnquiry);
+          saveEnquiriesToStorage();
           showToast(`Saved ${enquiryId} locally (Google Sheets unreachable).`, 'warning');
         }
       } else {
+        enquiries.unshift(newEnquiry);
+        saveEnquiriesToStorage();
         showToast(`Enquiry ${enquiryId} logged in Local Mode!`, 'success');
       }
 
